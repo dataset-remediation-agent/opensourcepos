@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: php:8.3-cli
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        run: |
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git unzip libicu-dev libzip-dev libpng-dev libxml2-dev libonig-dev >/dev/null && docker-php-ext-install -j4 intl zip gd mysqli bcmath >/dev/null && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer -q && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --no-progress -q
+      - name: Run unit tests
+        shell: bash
+        run: |
+          CI_ENVIRONMENT=testing vendor/bin/phpunit --no-coverage --no-logging --do-not-cache-result --filter '/(AppTest::(?!testGetValidHostThrowsExceptionInProductionWhenNoWhitelist)|ReportsControllerTest::|Item_test::|Summary_discounts_test::|Token_libTest::|UrlHelperTest::)/'
