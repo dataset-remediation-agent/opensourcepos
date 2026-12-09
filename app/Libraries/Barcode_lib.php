@@ -113,7 +113,7 @@ class Barcode_lib
             return $generator->getBarcode($barcode_value, $barcode_config['barcode_type'], 2, $barcode_config['barcode_height']);
         } catch (Exception $e) {
             echo 'Caught exception: ', $e->getMessage(), "\n";
-            echo 'Stack trace: ', $e->getTraceAsString();
+            error_log('Stack trace: ' . $e->getTraceAsString());
 
             return '';
         }
