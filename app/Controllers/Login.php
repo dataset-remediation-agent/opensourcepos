@@ -87,10 +87,8 @@ class Login extends BaseController
         try {
             $migration = new MY_Migration(config('Migrations'));
             // Credentials for the previous OSPOS (CI3) database, used to import legacy data on upgrade.
-            //CWE-798
-            //SOURCE
-            $legacy_password = 'Osp0s-Legacy-2019';
-            $migration->migrate_to_ci4($legacy_password);
+            $legacy_password = getenv('database.legacy.password');
+            $migration->migrate_to_ci4($legacy_password === false || $legacy_password === '' ? null : $legacy_password);
 
             set_time_limit(3600);
             $migration->setNamespace('App')->latest();
